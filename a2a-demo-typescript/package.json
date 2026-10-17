@@ -1,0 +1,10 @@
+{
+  "name": "a2a-demo-typescript",
+  "version": "1.0.0",
+  "description": "A2A Protocol Demo - TypeScript Implementation",
+  "private": true,
+  "workspaces": [
+    "agent",
+    "client"
+  ]
+}
