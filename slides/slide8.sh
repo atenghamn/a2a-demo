@@ -39,6 +39,7 @@ slide_content() {
   echo -e "  ${G}▸${R} Connect AI agents with A2A${R}"
   echo ""
   echo -e "  ${M}All code is in the repo ─ clone it, run it, break it, learn.${R}"
+  echo -e "  ${M}https://github.com/atenghamn/a2a-demo${R}"
   echo ""
 }
 
