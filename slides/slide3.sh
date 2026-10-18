@@ -31,8 +31,8 @@ slide_content() {
   echo ""
   echo ""
   echo -e "  ${D}┌───────────────────────────────────────────────────────────────────┐${R}"
-  echo -e "  ${D}│${R}  ${M}MCP${R}  ${D}=${R}  Tools for agents ${D}(give agents access to tools and data)${R}     ${D}│${R}"
-  echo -e "  ${D}│${R}  ${C}A2A${R}  ${D}=${R}  Agents talking to agents ${D}(inter-agent communication)${R}        ${D}│${R}"
+  echo -e "  ${D}│${R}  ${M}MCP${R}  ${D}=${R}  Tools for agents ${D}(give agents access to tools and data)${R}  ${D}│${R}"
+  echo -e "  ${D}│${R}  ${C}A2A${R}  ${D}=${R}  Agents talking to agents ${D}(inter-agent communication)${R}     ${D}│${R}"
   echo -e "  ${D}└───────────────────────────────────────────────────────────────────┘${R}"
   echo ""
 }

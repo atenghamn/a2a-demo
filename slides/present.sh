@@ -2,7 +2,7 @@
 # present.sh - Space/Enter = next, b = back, q = quit.
 
 DIR="$(dirname "$0")"
-SLIDES=("$DIR"/slide{1,2,3,4,5,6,7,8}.sh)
+SLIDES=("$DIR"/slide{1,2,3,4,5,6,7,8,9}.sh)
 TOTAL=${#SLIDES[@]}
 CURRENT=0
 
