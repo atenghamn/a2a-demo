@@ -13,6 +13,7 @@ public sealed class CalculatorAgent : IAgentHandler
             if (context.UserText is null)
             {
                 await responder.ReplyAsync("No user input, dont expect miracles...", cancellationToken: cancellationToken);
+                return;
             }
             var result = Calculate(context.UserText);
             await responder.ReplyAsync(result, cancellationToken: cancellationToken);

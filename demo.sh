@@ -22,7 +22,7 @@ pause()   { echo -e "\n${BOLD}Press Enter to continue...${NC}"; read -r; }
 send_message() {
   local url="$1" text="$2"
   local msg_id="msg-$(date +%s%N)"
-  curl -sf -X POST "$url" \
+  curl -sf --connect-timeout 5 --max-time 15 -X POST "$url" \
     -H "Content-Type: application/json" \
     -d "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"SendMessage\",\"params\":{\"message\":{\"role\":\"ROLE_USER\",\"messageId\":\"$msg_id\",\"parts\":[{\"type\":\"text\",\"text\":\"$text\"}]}}}"
 }
@@ -71,7 +71,12 @@ echo
 
 explain "→ Discovering the Calculator Agent..."
 echo
-curl -sf "$PREFIX:5001/.well-known/agent-card.json" | python3 -m json.tool
+agent_card=$(curl -sf --connect-timeout 5 --max-time 10 "$PREFIX:5001/.well-known/agent-card.json" || true)
+if [ -z "$agent_card" ]; then
+  echo -e "${YELLOW}  (Calculator Agent not reachable on port 5001 — is it running?)${NC}"
+else
+  echo "$agent_card" | python3 -m json.tool
+fi
 echo
 result "The client now knows: this agent does arithmetic, accepts text/plain,"
 result "doesn't support streaming, and has a 'Calculator' skill."
@@ -85,11 +90,15 @@ echo
 
 explain "→ Sending: multiply 7 8"
 echo
-response=$(send_message "$PREFIX:5001" "multiply 7 8")
-echo "$response" | python3 -m json.tool
-echo
-answer=$(echo "$response" | extract_text)
-result "→ Result: $answer"
+response=$(send_message "$PREFIX:5001" "multiply 7 8" || true)
+if [ -n "$response" ]; then
+  echo "$response" | python3 -m json.tool
+  echo
+  answer=$(echo "$response" | extract_text)
+  result "→ Result: $answer"
+else
+  echo -e "${YELLOW}  (Calculator Agent not reachable on port 5001)${NC}"
+fi
 echo
 result "The agent completed the request and returned the result."
 pause
@@ -126,7 +135,7 @@ echo
 explain "→ Scanning all agents for their skills..."
 echo
 for port in 5000 5001 5002 5003 5004; do
-  card=$(curl -sf "$PREFIX:$port/.well-known/agent-card.json" 2>/dev/null || echo "")
+  card=$(curl -sf --connect-timeout 3 --max-time 5 "$PREFIX:$port/.well-known/agent-card.json" 2>/dev/null || echo "")
   if [ -n "$card" ]; then
     name=$(echo "$card" | python3 -c "import json,sys; print(json.load(sys.stdin)['name'])" 2>/dev/null)
     skills=$(echo "$card" | python3 -c "
@@ -155,7 +164,9 @@ echo
 
 explain "→ Running a countdown task..."
 echo
-send_message "$PREFIX:5002" "countdown 3" | python3 -c "
+countdown_resp=$(send_message "$PREFIX:5002" "countdown 3" || true)
+if [ -n "$countdown_resp" ]; then
+  echo "$countdown_resp" | python3 -c "
 import json, sys
 r = json.load(sys.stdin)
 result = r.get('result', {})
@@ -175,11 +186,16 @@ for p in parts:
     if 'text' in p:
         print(f'  Result:  {p[\"text\"]}')
 " 2>/dev/null
+else
+  echo -e "${YELLOW}  (Task Agent not reachable on port 5002)${NC}"
+fi
 echo
 
 explain "→ Running a progress task..."
 echo
-send_message "$PREFIX:5002" "progress 5" | python3 -c "
+progress_resp=$(send_message "$PREFIX:5002" "progress 5" || true)
+if [ -n "$progress_resp" ]; then
+  echo "$progress_resp" | python3 -c "
 import json, sys
 r = json.load(sys.stdin)
 result = r.get('result', {})
@@ -198,6 +214,9 @@ for p in parts:
     if 'text' in p:
         print(f'  Result:  {p[\"text\"]}')
 " 2>/dev/null
+else
+  echo -e "${YELLOW}  (Task Agent not reachable on port 5002)${NC}"
+fi
 echo
 
 result "Each task gets a unique ID and tracks its lifecycle."
@@ -212,14 +231,24 @@ echo
 
 explain "→ Calling a method that doesn't exist..."
 echo
-curl -sf -X POST "$PREFIX:5000/" \
+error_resp=$(curl -sf --connect-timeout 5 --max-time 10 -X POST "$PREFIX:5000/" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":"1","method":"nonexistent/method"}' | python3 -m json.tool 2>/dev/null
+  -d '{"jsonrpc":"2.0","id":"1","method":"nonexistent/method"}' || true)
+if [ -n "$error_resp" ]; then
+  echo "$error_resp" | python3 -m json.tool
+else
+  echo -e "${YELLOW}  (Echo Agent not reachable on port 5000)${NC}"
+fi
 echo
 
 explain "→ Invalid calculator input..."
 echo
-send_message "$PREFIX:5001" "badcommand" | python3 -m json.tool 2>/dev/null
+bad_resp=$(send_message "$PREFIX:5001" "badcommand" || true)
+if [ -n "$bad_resp" ]; then
+  echo "$bad_resp" | python3 -m json.tool
+else
+  echo -e "${YELLOW}  (Calculator Agent not reachable on port 5001)${NC}"
+fi
 echo
 
 result "Errors follow JSON-RPC 2.0 conventions: -32601 (method not found),"

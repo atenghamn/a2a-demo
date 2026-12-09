@@ -3,54 +3,35 @@ services:
   echo-agent:
     build:
       context: ./a2a-demo-dotnet/EchoAgent
-    ports:
-      - "5000:8080"
+    network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:8080
-    networks:
-      - a2a-network
+      - ASPNETCORE_URLS=http://+:5000
 
   # .NET Calculator Agent
   calculator-agent:
     build:
       context: ./a2a-demo-dotnet/CalculatorAgent
-    ports:
-      - "5001:8080"
+    network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:8080
-    networks:
-      - a2a-network
+      - ASPNETCORE_URLS=http://+:5001
 
   # .NET Task Agent
   task-agent:
     build:
       context: ./a2a-demo-dotnet/TaskAgent
-    ports:
-      - "5002:8080"
+    network_mode: host
     environment:
-      - ASPNETCORE_URLS=http://+:8080
-    networks:
-      - a2a-network
+      - ASPNETCORE_URLS=http://+:5002
 
   # Rust Echo Agent
   rust-agent:
     build:
       context: ./a2a-demo-rust
       dockerfile: agent/Dockerfile
-    ports:
-      - "5003:5003"
-    networks:
-      - a2a-network
+    network_mode: host
 
   # TypeScript Echo Agent
   ts-agent:
     build:
       context: ./a2a-demo-typescript/agent
-    ports:
-      - "5004:5004"
-    networks:
-      - a2a-network
-
-networks:
-  a2a-network:
-    driver: bridge
+    network_mode: host
