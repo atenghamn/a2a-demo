@@ -33,7 +33,7 @@ slide_content() {
   echo ""
   echo -e "  ${W}Try it yourself:${R}"
   echo ""
-  echo -e "  ${G}▸${R} Spec:  ${C}https://google.github.io/A2A/${R}"
+  echo -e "  ${G}▸${R} Spec:  ${C}https://a2a-protocol.org/${R}"
   echo -e "  ${G}▸${R} Run:   ${G}\$${R} docker compose up && ./demo.sh"
   echo -e "  ${G}▸${R} Implement your own agent ─ it's simpler than you think${R}"
   echo -e "  ${G}▸${R} Connect AI agents with A2A${R}"

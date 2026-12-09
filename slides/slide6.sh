@@ -37,7 +37,7 @@ slide_content() {
   echo ""
   echo ""
   echo -e "  ${G}●${R} ${W}Discovery${R}    ${D}─${R} find agents via Agent Cards"
-  echo -e "  ${G}●${R} ${W}Messaging${R}    ${D}─${R} communicate via message/send"
+  echo -e "  ${G}●${R} ${W}Messaging${R}    ${D}─${R} communicate via SendMessage"
   echo -e "  ${G}●${R} ${W}Lifecycle${R}    ${D}─${R} track tasks through state transitions"
   echo -e "  ${G}●${R} ${W}Composition${R}  ${D}─${R} orchestrate multi-step workflows across agents"
   echo ""
